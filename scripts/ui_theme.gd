@@ -153,15 +153,17 @@ static func build_global_theme() -> Theme:
 	th.set_color("font_hover_color", "CheckButton", COL_GOLD)
 	th.set_font_size("font_size", "CheckButton", 16)
 
-	# ScrollBars — mahogany track & burnished brass grabber
+	# ScrollBars — mahogany track & wider tactile burnished brass grabber for mobile
 	var sb_track := StyleBoxFlat.new()
-	sb_track.bg_color = Color(0.08, 0.04, 0.06, 0.70)
-	sb_track.set_corner_radius_all(3)
-	sb_track.content_margin_left = 4
-	sb_track.content_margin_right = 4
+	sb_track.bg_color = Color(0.08, 0.04, 0.06, 0.78)
+	sb_track.set_corner_radius_all(6)
+	sb_track.content_margin_left = 7
+	sb_track.content_margin_right = 7
 	var sb_grab := StyleBoxFlat.new()
 	sb_grab.bg_color = COL_GOLD_DIM
-	sb_grab.set_corner_radius_all(3)
+	sb_grab.set_corner_radius_all(6)
+	sb_grab.content_margin_left = 7
+	sb_grab.content_margin_right = 7
 	var sb_grab_hi := sb_grab.duplicate()
 	sb_grab_hi.bg_color = COL_GOLD
 	th.set_stylebox("scroll", "VScrollBar", sb_track)

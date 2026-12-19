@@ -4,6 +4,7 @@ extends RefCounted
 const SAVE_PATH := "user://gambito_save.json"
 
 var active_run: bool = false
+var in_shop: bool = false
 var stage: int = 1
 var match_in_stage: int = 1   # 1..3 (3 = Abstract Boss)
 var gold: int = 6
@@ -40,6 +41,7 @@ func start_new_run(custom_seed: String = "") -> void:
 	rng.seed = seed_val
 
 	active_run = true
+	in_shop = false
 	stage = 1
 	match_in_stage = 1
 	gold = 6
@@ -270,12 +272,16 @@ func save_all() -> void:
 		tiles_out.append({"c": v.x, "r": v.y, "mod": String(persistent_tiles[k])})
 	var data: Dictionary = {
 		"active_run": active_run,
+		"in_shop": in_shop,
 		"stage": stage,
 		"match_in_stage": match_in_stage,
 		"gold": gold,
 		"gambits": gambits,
 		"reserve": reserve,
 		"graveyard": graveyard,
+		"shop_gambits": shop_gambits,
+		"shop_tiles": shop_tiles,
+		"reroll_cost": reroll_cost,
 		"persistent_tiles": tiles_out,
 		"seed_val": seed_val,
 		"matches_won": matches_won,
@@ -302,12 +308,16 @@ func load_all() -> void:
 		return
 	var d: Dictionary = parsed
 	active_run = bool(d.get("active_run", false))
+	in_shop = bool(d.get("in_shop", false))
 	stage = int(d.get("stage", 1))
 	match_in_stage = int(d.get("match_in_stage", 1))
 	gold = int(d.get("gold", 6))
 	gambits = d.get("gambits", [])
 	reserve = d.get("reserve", [])
 	graveyard = d.get("graveyard", [])
+	shop_gambits = d.get("shop_gambits", [])
+	shop_tiles = d.get("shop_tiles", [])
+	reroll_cost = int(d.get("reroll_cost", 2))
 	seed_val = int(d.get("seed_val", 0))
 	matches_won = int(d.get("matches_won", 0))
 	enemies_captured = int(d.get("enemies_captured", 0))

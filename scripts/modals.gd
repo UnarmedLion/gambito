@@ -251,8 +251,21 @@ func show_settings(sound_on: bool, haptics_on: bool, fast_on: bool) -> void:
 	)
 	vb.add_child(close_btn)
 
+func _setup_touch_scroll(sc: ScrollContainer) -> void:
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	sc.scroll_deadzone = 6
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+func _pass_mouse_recursive(node: Node) -> void:
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_PASS
+	for ch in node.get_children():
+		_pass_mouse_recursive(ch)
+
 func show_codex() -> void:
-	var vb := _make_card(Vector2(860, 520), UITheme.COL_GOLD)
+	var vb := _make_card(Vector2(880, 530), UITheme.COL_GOLD)
 	var header := HBoxContainer.new()
 	vb.add_child(header)
 	var t := UITheme.make_label("CODEX • BOSSES, GAMBITS & TILES", 22, UITheme.COL_GOLD, HORIZONTAL_ALIGNMENT_LEFT, 2)
@@ -272,9 +285,11 @@ func show_codex() -> void:
 	# Tab 1: Abstract Bosses
 	var boss_scroll := ScrollContainer.new()
 	boss_scroll.name = "Abstract Bosses"
+	_setup_touch_scroll(boss_scroll)
 	tabs.add_child(boss_scroll)
 	var boss_grid := GridContainer.new()
 	boss_grid.columns = 2
+	boss_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	boss_grid.add_theme_constant_override("h_separation", 12)
 	boss_grid.add_theme_constant_override("v_separation", 12)
 	boss_scroll.add_child(boss_grid)
@@ -282,7 +297,8 @@ func show_codex() -> void:
 		var bid: String = String(bid_var)
 		var b: Dictionary = GameData.BOSSES[bid]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(380, 96)
+		card.custom_minimum_size = Vector2(360, 96)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, b["color"], 12, 2, 10))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -302,20 +318,24 @@ func show_codex() -> void:
 		info.add_child(rl)
 		row.add_child(info)
 		boss_grid.add_child(card)
+	_pass_mouse_recursive(boss_grid)
 
 	# Tab 2: Gambits
 	var g_scroll := ScrollContainer.new()
 	g_scroll.name = "Gambits (%d)" % GameData.GAMBITS.size()
+	_setup_touch_scroll(g_scroll)
 	tabs.add_child(g_scroll)
 	var g_grid := GridContainer.new()
 	g_grid.columns = 2
+	g_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	g_grid.add_theme_constant_override("h_separation", 10)
 	g_grid.add_theme_constant_override("v_separation", 10)
 	g_scroll.add_child(g_grid)
 	for g in GameData.GAMBITS:
 		var rc := UITheme.rarity_color(String(g["rarity"]))
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(390, 88)
+		card.custom_minimum_size = Vector2(360, 88)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 12, 2, 10))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -336,18 +356,22 @@ func show_codex() -> void:
 		col.add_child(dl)
 		row.add_child(col)
 		g_grid.add_child(card)
+	_pass_mouse_recursive(g_grid)
 
 	# Tab 3: Tiles
 	var t_scroll := ScrollContainer.new()
 	t_scroll.name = "Special Tiles"
+	_setup_touch_scroll(t_scroll)
 	tabs.add_child(t_scroll)
 	var t_vb := VBoxContainer.new()
+	t_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t_vb.add_theme_constant_override("separation", 10)
 	t_scroll.add_child(t_vb)
 	for tk in GameData.TILE_MODS.keys():
 		var info: Dictionary = GameData.TILE_MODS[tk]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(780, 74)
+		card.custom_minimum_size = Vector2(700, 74)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, info["color"], 12, 2, 10))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
@@ -367,3 +391,4 @@ func show_codex() -> void:
 		col.add_child(UITheme.make_label(String(info["desc"]), 14, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0))
 		row.add_child(col)
 		t_vb.add_child(card)
+	_pass_mouse_recursive(t_vb)

@@ -253,9 +253,9 @@ func _build_match_screen() -> void:
 
 	var root_vb := VBoxContainer.new()
 	root_vb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root_vb.offset_left = 14
+	root_vb.offset_left = 24
 	root_vb.offset_top = 10
-	root_vb.offset_right = -14
+	root_vb.offset_right = -24
 	root_vb.offset_bottom = -10
 	root_vb.add_theme_constant_override("separation", 8)
 	_match_layer.add_child(root_vb)
@@ -310,10 +310,13 @@ func _build_match_screen() -> void:
 	top_hb.add_child(codex_btn)
 
 	var menu_btn := Button.new()
-	menu_btn.text = "MENU"
-	menu_btn.custom_minimum_size = Vector2(80, 38)
+	menu_btn.text = "MAIN MENU"
+	menu_btn.custom_minimum_size = Vector2(118, 40)
 	UITheme.style_button(menu_btn, UITheme.COL_PANEL_LIGHT, 13, 8)
-	menu_btn.pressed.connect(_show_title)
+	menu_btn.pressed.connect(func():
+		run.save_all()
+		_show_title()
+	)
 	top_hb.add_child(menu_btn)
 
 	# Body Row: Left Reserve | Center Board | Right Abstract Boss Panel
@@ -337,6 +340,8 @@ func _build_match_screen() -> void:
 
 	var res_scroll := ScrollContainer.new()
 	res_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	res_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	res_scroll.scroll_deadzone = 6
 	left_vb.add_child(res_scroll)
 	_reserve_list = VBoxContainer.new()
 	_reserve_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -446,10 +451,27 @@ func _build_shop_screen() -> void:
 	_shop_gold_lbl = UITheme.make_label("$10", 26, UITheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER, 2)
 	hhb.add_child(_shop_gold_lbl)
 
+	var s_codex_btn := Button.new()
+	s_codex_btn.text = "CODEX"
+	s_codex_btn.custom_minimum_size = Vector2(96, 44)
+	UITheme.style_button(s_codex_btn, UITheme.COL_PANEL_LIGHT, 14, 10)
+	s_codex_btn.pressed.connect(func(): _modals.show_codex())
+	hhb.add_child(s_codex_btn)
+
+	var s_menu_btn := Button.new()
+	s_menu_btn.text = "MAIN MENU"
+	s_menu_btn.custom_minimum_size = Vector2(124, 44)
+	UITheme.style_button(s_menu_btn, UITheme.COL_PANEL_LIGHT, 14, 10)
+	s_menu_btn.pressed.connect(func():
+		run.save_all()
+		_show_title()
+	)
+	hhb.add_child(s_menu_btn)
+
 	var next_btn := Button.new()
 	next_btn.text = "NEXT MATCH ▶"
-	next_btn.custom_minimum_size = Vector2(190, 48)
-	UITheme.style_button(next_btn, UITheme.COL_EMERALD, 18, 10, UITheme.COL_GOLD)
+	next_btn.custom_minimum_size = Vector2(180, 48)
+	UITheme.style_button(next_btn, UITheme.COL_EMERALD, 17, 10, UITheme.COL_GOLD)
 	next_btn.pressed.connect(_on_next_match_pressed)
 	hhb.add_child(next_btn)
 
@@ -560,9 +582,19 @@ func _on_start_new_run() -> void:
 
 func _on_continue_run() -> void:
 	sfx.play("select")
-	_start_match()
+	if run.in_shop:
+		if run.shop_gambits.is_empty():
+			run.roll_shop(false)
+		_title_layer.visible = false
+		_match_layer.visible = false
+		_shop_layer.visible = true
+		_refresh_shop_ui()
+	else:
+		_start_match()
 
 func _start_match() -> void:
+	run.in_shop = false
+	run.save_all()
 	_title_layer.visible = false
 	_shop_layer.visible = false
 	_match_layer.visible = true
@@ -918,6 +950,8 @@ func _open_shop() -> void:
 		sfx.play("win", 1.15)
 		_modals.show_game_over(true, 7, run.enemies_captured, run.total_gold_earned)
 		return
+	run.in_shop = true
+	run.save_all()
 	_match_layer.visible = false
 	_shop_layer.visible = true
 	_refresh_shop_ui()
@@ -942,19 +976,23 @@ func _refresh_shop_ui() -> void:
 		var rarity_s: String = String(g.get("rarity", "common"))
 		var rc := UITheme.rarity_color(rarity_s)
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(372, 158)
+		card.custom_minimum_size = Vector2(372, 168)
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 14, 2, 12))
 		if rarity_s == "rare" or rarity_s == "legendary":
 			card.material = Shaders.make_sheen_material(rc.lightened(0.35), 0.14)
 		var vb := VBoxContainer.new()
+		vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_theme_constant_override("separation", 8)
 		card.add_child(vb)
 
 		var top_row := HBoxContainer.new()
+		top_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		top_row.add_theme_constant_override("separation", 12)
 		vb.add_child(top_row)
 		var ic_box := Control.new()
 		ic_box.custom_minimum_size = Vector2(58, 58)
+		ic_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var g_icon: String = String(g.get("icon", "diamond"))
 		var g_col: Color = g.get("color", rc)
 		ic_box.draw.connect(func():
@@ -964,10 +1002,12 @@ func _refresh_shop_ui() -> void:
 
 		var text_vb := VBoxContainer.new()
 		text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text_vb.add_child(UITheme.make_label("%s" % String(g["name"]), 17, rc, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		text_vb.add_child(UITheme.make_label("%s GAMBIT" % rarity_s.to_upper(), 11, UITheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, 0))
 		var dl := UITheme.make_label(String(g["desc"]), 13, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text_vb.add_child(dl)
 		top_row.add_child(text_vb)
@@ -975,6 +1015,7 @@ func _refresh_shop_ui() -> void:
 		var buy := Button.new()
 		var cost: int = int(g["cost"])
 		buy.text = "BUY $%d" % cost
+		buy.custom_minimum_size = Vector2(0, 42)
 		buy.disabled = (run.gold < cost) or (run.gambits.size() >= run.max_gambits())
 		UITheme.style_button(buy, UITheme.COL_EMERALD if not buy.disabled else UITheme.COL_PANEL_LIGHT, 15, 10)
 		var idx := i
@@ -990,17 +1031,21 @@ func _refresh_shop_ui() -> void:
 		var info: Dictionary = GameData.TILE_MODS[tid]
 		var tc: Color = info["color"]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(300, 158)
+		card.custom_minimum_size = Vector2(300, 168)
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, tc, 14, 2, 12))
 		var vb := VBoxContainer.new()
+		vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_theme_constant_override("separation", 8)
 		card.add_child(vb)
 
 		var top_row := HBoxContainer.new()
+		top_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		top_row.add_theme_constant_override("separation", 12)
 		vb.add_child(top_row)
 		var t_prev := Control.new()
 		t_prev.custom_minimum_size = Vector2(58, 58)
+		t_prev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var t_id_cap := tid
 		t_prev.draw.connect(func():
 			var tr := Rect2(Vector2.ZERO, t_prev.size)
@@ -1011,9 +1056,11 @@ func _refresh_shop_ui() -> void:
 
 		var text_vb := VBoxContainer.new()
 		text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text_vb.add_child(UITheme.make_label(String(info["name"]), 17, tc, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		var dl := UITheme.make_label(String(info["desc"]), 13, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		text_vb.add_child(dl)
 		top_row.add_child(text_vb)
@@ -1021,6 +1068,7 @@ func _refresh_shop_ui() -> void:
 		var buy := Button.new()
 		var cost: int = int(info["cost"])
 		buy.text = "PLACE $%d" % cost
+		buy.custom_minimum_size = Vector2(0, 42)
 		buy.disabled = (run.gold < cost)
 		UITheme.style_button(buy, tc.darkened(0.35), 15, 10, tc)
 		var t_idx := i
