@@ -6,6 +6,7 @@ signal wheel_cancelled
 
 var sfx: SfxEngine
 var rng := RandomNumberGenerator.new()
+var min_rewards: int = 1
 
 var _reels: Array = ["pawn", "knight", "bishop"]
 var _stopped: Array = [false, false, false]
@@ -27,7 +28,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var dim := ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.02, 0.03, 0.06, 0.80)
+	dim.color = Color(0.04, 0.01, 0.02, 0.84)
 	add_child(dim)
 
 	var center := CenterContainer.new()
@@ -36,7 +37,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(580, 360)
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.11, 0.13, 0.20, 0.98), UITheme.COL_GOLD, 18, 3, 22))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_DARK, UITheme.COL_GOLD, 18, 3, 22))
 	center.add_child(panel)
 
 	var vb := VBoxContainer.new()
@@ -130,21 +131,21 @@ func _compute_rewards() -> Array:
 	var a: String = String(_reels[0])
 	var b: String = String(_reels[1])
 	var c: String = String(_reels[2])
+	var out: Array = []
 	if a == b and b == c:
-		return [a, b, c]
-	if a == b or a == c:
-		return [a, b if a == b else c]
-	if b == c:
-		return [b, c]
-	# No match: award the highest-value single piece shown!
-	var best: String = a
-	var best_val: int = int(GameData.PIECE_TYPES[a]["value"])
-	for x in [b, c]:
-		var xv: int = int(GameData.PIECE_TYPES[x]["value"])
-		if xv > best_val:
-			best = x
-			best_val = xv
-	return [best]
+		out = [a, b, c]
+	elif a == b or a == c:
+		out = [a, b if a == b else c]
+	elif b == c:
+		out = [b, c]
+	else:
+		# No match: award the highest-value single piece shown!
+		var vals: Array = [a, b, c]
+		vals.sort_custom(func(x, y): return int(GameData.PIECE_TYPES[String(x)]["value"]) > int(GameData.PIECE_TYPES[String(y)]["value"]))
+		out = [String(vals[0])]
+		if min_rewards >= 2:
+			out.append(String(vals[1]))
+	return out
 
 func _draw_reels() -> void:
 	var sz: Vector2 = _canvas_box.size
@@ -156,11 +157,19 @@ func _draw_reels() -> void:
 	var y: float = (sz.y - slot_h) * 0.5
 	var t_now: float = Time.get_ticks_msec() * 0.001
 
+	# Marquee brass pips above & below reels
+	for pip in range(11):
+		var px: float = lerpf(start_x, start_x + total_w, float(pip) / 10.0)
+		var lit: bool = ((pip + int(t_now * 6.0)) % 2 == 0)
+		var pcol: Color = UITheme.COL_GOLD if lit else Color(0.45, 0.30, 0.18, 0.6)
+		_canvas_box.draw_circle(Vector2(px, maxf(6.0, y - 8.0)), 3.2, pcol)
+		_canvas_box.draw_circle(Vector2(px, minf(sz.y - 6.0, y + slot_h + 8.0)), 3.2, pcol)
+
 	for i in range(3):
 		var r := Rect2(start_x + float(i) * (slot_w + gap), y, slot_w, slot_h)
 		var locked: bool = bool(_stopped[i])
-		var bg: Color = Color(0.18, 0.22, 0.30) if locked else Color(0.10, 0.12, 0.18)
-		var border: Color = UITheme.COL_GOLD if locked else UITheme.COL_PANEL_BORDER
+		var bg: Color = Color(0.26, 0.15, 0.18) if locked else Color(0.14, 0.08, 0.10)
+		var border: Color = UITheme.COL_GOLD if locked else UITheme.COL_GOLD_DIM
 		_canvas_box.draw_rect(r, bg)
 		_canvas_box.draw_rect(r, border, false, 3.0 if locked else 2.0)
 		var ptype: String = String(_reels[i])

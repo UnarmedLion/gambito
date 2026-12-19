@@ -16,7 +16,7 @@ SIG_TMP = os.path.abspath("gambito/v2_sig.bin")
 
 PKG_NAME = "com.gambito.android"
 APP_LABEL = "Gambito"
-VERSION_NAME = "1.1.0"
+VERSION_NAME = "1.2.0"
 
 ICON_REPLACEMENTS = {
     "res/drawable/splash_icon.webp": "gambito/icons/splash_432.png",

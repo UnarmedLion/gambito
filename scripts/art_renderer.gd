@@ -14,10 +14,10 @@ static func draw_piece(
 	pulse_t: float = 0.0
 ) -> void:
 	var is_player: bool = (team == "player")
-	var fill: Color = Color(0.95, 0.93, 0.86) if is_player else Color(0.16, 0.18, 0.25)
-	var shade: Color = Color(0.76, 0.72, 0.62) if is_player else Color(0.08, 0.09, 0.13)
-	var rim: Color = Color(0.24, 0.20, 0.14) if is_player else Color(0.92, 0.30, 0.34)
-	var glint: Color = Color(1.0, 0.99, 0.95, 0.75) if is_player else Color(1.0, 0.56, 0.56, 0.42)
+	var fill: Color = Color(0.98, 0.94, 0.84) if is_player else Color(0.18, 0.08, 0.12)
+	var shade: Color = Color(0.70, 0.56, 0.36) if is_player else Color(0.08, 0.03, 0.05)
+	var rim: Color = Color(0.32, 0.22, 0.10) if is_player else Color(0.95, 0.32, 0.38)
+	var glint: Color = Color(1.0, 0.99, 0.92, 0.85) if is_player else Color(1.0, 0.52, 0.58, 0.48)
 
 	var is_blessed: bool = int(status.get("blessed", 0)) > 0
 	var is_shielded: bool = bool(status.get("shield", false))

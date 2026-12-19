@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay = ColorRect.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.color = Color(0.02, 0.03, 0.06, 0.80)
+	_overlay.color = Color(0.04, 0.01, 0.02, 0.84)
 	add_child(_overlay)
 
 	_center = CenterContainer.new()
@@ -46,7 +46,7 @@ func _make_card(min_size: Vector2, border_col: Color = UITheme.COL_GOLD) -> VBox
 		c.queue_free()
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = min_size
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.10, 0.12, 0.18, 0.98), border_col, 18, 3, 24))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_DARK, border_col, 18, 3, 24))
 	_center.add_child(panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
@@ -305,7 +305,7 @@ func show_codex() -> void:
 
 	# Tab 2: Gambits
 	var g_scroll := ScrollContainer.new()
-	g_scroll.name = "Gambits (28)"
+	g_scroll.name = "Gambits (%d)" % GameData.GAMBITS.size()
 	tabs.add_child(g_scroll)
 	var g_grid := GridContainer.new()
 	g_grid.columns = 2

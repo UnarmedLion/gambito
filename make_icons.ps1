@@ -5,18 +5,18 @@ $outDir = Join-Path $PSScriptRoot "icons"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 function Draw-Backdrop($g, [int]$size) {
-    $g.Clear([System.Drawing.Color]::FromArgb(255, 13, 16, 26))
+    $g.Clear([System.Drawing.Color]::FromArgb(255, 22, 10, 14))
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $path.AddEllipse(-$size * 0.2, -$size * 0.2, $size * 1.4, $size * 1.4)
     $pgb = New-Object System.Drawing.Drawing2D.PathGradientBrush($path)
-    $pgb.CenterColor = [System.Drawing.Color]::FromArgb(255, 36, 48, 76)
-    $pgb.SurroundColors = @([System.Drawing.Color]::FromArgb(255, 12, 15, 24))
+    $pgb.CenterColor = [System.Drawing.Color]::FromArgb(255, 78, 28, 38)
+    $pgb.SurroundColors = @([System.Drawing.Color]::FromArgb(255, 20, 8, 12))
     $g.FillRectangle($pgb, 0, 0, $size, $size)
     $pgb.Dispose()
     $path.Dispose()
 
-    # Crisp double gold frame
-    $pOuter = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(130, 232, 190, 92), [float]($size * 0.014))
+    # Crisp double antique-gold frame
+    $pOuter = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(175, 240, 198, 92), [float]($size * 0.016))
     $m = $size * 0.08
     $g.DrawRectangle($pOuter, $m, $m, $size - $m * 2, $size - $m * 2)
     $pOuter.Dispose()
@@ -25,7 +25,7 @@ function Draw-Backdrop($g, [int]$size) {
     $tile = $size * 0.16
     $cx = $size * 0.5
     $cy = $size * 0.5
-    $bLight = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(18, 255, 238, 190))
+    $bLight = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(24, 248, 228, 180))
     $g.FillRectangle($bLight, $cx - $tile, $cy - $tile, $tile, $tile)
     $g.FillRectangle($bLight, $cx, $cy, $tile, $tile)
     $bLight.Dispose()

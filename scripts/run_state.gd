@@ -76,6 +76,9 @@ func has_gambit(gid: String) -> bool:
 func wheel_cost() -> int:
 	return 2 if has_gambit("double_wheel") else 4
 
+func get_reroll_cost() -> int:
+	return 1 if has_gambit("silver_tongue") else reroll_cost
+
 func revival_cost() -> int:
 	return 3 if has_gambit("necromancer") else 6
 

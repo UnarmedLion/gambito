@@ -537,6 +537,18 @@ func _start_match() -> void:
 		run.gold += 2
 		run.total_gold_earned += 2
 		_show_toast("Golden Goose +$2")
+	if run.has_gambit("queen_gambit"):
+		var has_q: bool = false
+		for p_var in engine.pieces:
+			if String(p_var["team"]) == "player" and String(p_var["type"]) == "queen":
+				has_q = true
+		for rp_var in _bench_pieces:
+			if String(rp_var["type"]) == "queen":
+				has_q = true
+		if has_q:
+			run.gold += 4
+			run.total_gold_earned += 4
+			_show_toast("Queen's Tribute +$4")
 
 	_refresh_match_ui()
 
@@ -659,6 +671,11 @@ func _on_board_tile_tapped(coord: Vector2i) -> void:
 		if not engine.first_deploy_used and run.has_gambit("sanctuary"):
 			np["blessed"] = 2
 			_board_view.trigger_popup(coord, "BLESSED!", UITheme.COL_CYAN)
+		if engine.second_wind_ready:
+			engine.second_wind_ready = false
+			np["shield"] = true
+			np["blessed"] = 2
+			_board_view.trigger_popup(coord, "SECOND WIND!", UITheme.COL_EMERALD)
 		engine.pieces.append(np)
 		sfx.play("move", 1.15)
 		sfx.vibrate(22)
@@ -797,6 +814,11 @@ func _run_enemy_turn() -> void:
 	var crumbled_list: Array = ev.get("crumbled", [])
 	if not crumbled_list.is_empty():
 		sfx.play("crumble")
+		if run.has_gambit("abyssal_harvest"):
+			var ah_gold: int = crumbled_list.size() * 2
+			run.gold += ah_gold
+			run.total_gold_earned += ah_gold
+			_show_toast("Void Harvest +$%d" % ah_gold)
 		for lp_var in ev.get("lost_pieces", []):
 			var lp: Dictionary = lp_var
 			run.graveyard.append({"id": int(lp["id"]), "type": String(lp["type"]), "promoted": bool(lp.get("promoted", false))})
@@ -804,6 +826,12 @@ func _run_enemy_turn() -> void:
 			var sp: Dictionary = sp_var
 			_bench_pieces.append({"id": int(sp["id"]), "type": String(sp["type"]), "promoted": bool(sp.get("promoted", false))})
 		_show_toast("Board crumbled!")
+
+	if run.has_gambit("clockwork_edge") and (engine.turn_number % 3 == 0):
+		run.gold += 2
+		run.total_gold_earned += 2
+		sfx.play("coin")
+		_show_toast("Clockwork Edge +$2")
 
 	if engine.count_team("enemy") == 0:
 		_on_match_won()
@@ -850,8 +878,8 @@ func _refresh_shop_ui() -> void:
 	var tag: String = "BOSS" if run.is_boss_match() else ("Match %d" % run.match_in_stage)
 	_shop_stage_lbl.text = "Next: Stage %d • %s  |  Army: %d  |  Graveyard: %d" % [run.stage, tag, run.reserve.size(), run.graveyard.size()]
 	_shop_gold_lbl.text = "$%d" % run.gold
-	_btn_reroll.text = "      REROLL ($%d)" % run.reroll_cost
-	_btn_reroll.disabled = run.gold < run.reroll_cost
+	_btn_reroll.text = "      REROLL ($%d)" % run.get_reroll_cost()
+	_btn_reroll.disabled = run.gold < run.get_reroll_cost()
 	_btn_wheel.text = "      SPIN PIECE WHEEL ($%d)" % run.wheel_cost()
 	_btn_wheel.disabled = run.gold < run.wheel_cost()
 	_btn_revive.text = "      REVIVE PIECE ($%d)" % run.revival_cost()
@@ -1005,10 +1033,12 @@ func _sell_gambit(idx: int, val: int) -> void:
 	_refresh_shop_ui()
 
 func _on_reroll_shop() -> void:
-	if run.gold < run.reroll_cost:
+	var rc: int = run.get_reroll_cost()
+	if run.gold < rc:
 		return
-	run.gold -= run.reroll_cost
-	run.reroll_cost += 1
+	run.gold -= rc
+	if not run.has_gambit("silver_tongue"):
+		run.reroll_cost += 1
 	run.roll_shop(false)
 	sfx.play("select", 1.1)
 	_refresh_shop_ui()
@@ -1048,6 +1078,7 @@ func _on_spin_wheel_pressed() -> void:
 		return
 	run.gold -= cost
 	sfx.play("gambit")
+	_wheel.min_rewards = 2 if run.has_gambit("lucky_charm") else 1
 	_wheel.open_wheel(run.rng)
 
 func _on_wheel_finished(won_pieces: Array) -> void:

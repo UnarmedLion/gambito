@@ -98,13 +98,35 @@ func _draw() -> void:
 		return
 	_compute_layout()
 
-	# Beveled outer mahogany frame with double antique-brass trim & corner ticks
-	var frame := _board_rect.grow(12.0)
-	draw_rect(Rect2(frame.position + Vector2(0, 9), frame.size), Color(0.02, 0.0, 0.01, 0.56))
-	draw_rect(frame, Color(0.18, 0.10, 0.12))
-	draw_rect(frame, UITheme.COL_GOLD, false, 2.5)
-	draw_rect(frame.grow(-4.0), UITheme.COL_GOLD_DIM, false, 1.2)
+	# Beveled outer mahogany frame with double antique-brass trim & corner studs
+	var frame := _board_rect.grow(18.0)
+	draw_rect(Rect2(frame.position + Vector2(0, 10), frame.size), Color(0.02, 0.0, 0.01, 0.60))
+	draw_rect(frame, Color(0.17, 0.09, 0.11))
+	draw_rect(frame, UITheme.COL_GOLD, false, 2.6)
+	draw_rect(frame.grow(-5.0), UITheme.COL_GOLD_DIM, false, 1.3)
 	draw_rect(_board_rect.grow(2.0), Color(0.07, 0.03, 0.05), false, 2.0)
+
+	# Corner brass rivets
+	var corners := [
+		frame.position + Vector2(8, 8),
+		Vector2(frame.end.x - 8, frame.position.y + 8),
+		Vector2(frame.position.x + 8, frame.end.y - 8),
+		frame.end - Vector2(8, 8),
+	]
+	for cp in corners:
+		draw_circle(cp, 3.6, UITheme.COL_GOLD)
+		draw_circle(cp + Vector2(-0.8, -0.8), 1.2, UITheme.COL_IVORY)
+
+	# Subtle coordinate filigree along left & bottom frame edges
+	var coord_font := ThemeDB.fallback_font
+	for c in range(engine.cols):
+		var letter: String = String.chr(65 + c)
+		var lx: float = _board_rect.position.x + (float(c) + 0.5) * _tile_size - 4.0
+		draw_string(coord_font, Vector2(lx, frame.end.y - 4.0), letter, HORIZONTAL_ALIGNMENT_CENTER, 12.0, 11, UITheme.COL_GOLD_DIM)
+	for r in range(engine.rows):
+		var num_s: String = str(engine.rows - r)
+		var ry: float = _board_rect.position.y + (float(r) + 0.5) * _tile_size + 4.0
+		draw_string(coord_font, Vector2(frame.position.x + 4.0, ry), num_s, HORIZONTAL_ALIGNMENT_CENTER, 12.0, 11, UITheme.COL_GOLD_DIM)
 
 	var tiles_suppressed: bool = (engine.boss_id == "eclipse" and (engine.turn_number % 2 == 0))
 
@@ -122,9 +144,10 @@ func _draw() -> void:
 			var base_col: Color = UITheme.TILE_LIGHT if is_light else UITheme.TILE_DARK
 			draw_rect(rect, base_col)
 
-			# Subtle inner bevel
-			draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), Color(1, 1, 1, 0.12), 1.0)
-			draw_line(rect.position, rect.position + Vector2(0, rect.size.y), Color(1, 1, 1, 0.10), 1.0)
+			# Subtle marble/rosewood luster & inner bevel
+			draw_line(rect.position, rect.position + Vector2(rect.size.x, 0), Color(1, 0.96, 0.88, 0.16), 1.0)
+			draw_line(rect.position, rect.position + Vector2(0, rect.size.y), Color(1, 0.96, 0.88, 0.12), 1.0)
+			draw_line(rect.position + Vector2(rect.size.x * 0.18, rect.size.y * 0.08), rect.position + Vector2(rect.size.x * 0.08, rect.size.y * 0.34), Color(1, 0.96, 0.86, 0.07 if is_light else 0.06), 1.2, true)
 
 			# Special tile enchantment overlay
 			if engine.tile_mods.has(v):

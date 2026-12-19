@@ -19,6 +19,7 @@ var first_deploy_used: bool = false
 var first_capture_this_turn_used: bool = false
 var bishop_ricochet_used_this_turn: bool = false
 var twin_shadows_used: bool = false
+var second_wind_ready: bool = false
 var last_crumble_count: int = 0
 var _next_piece_id: int = 1
 
@@ -42,6 +43,7 @@ func setup_board(p_cols: int, p_rows: int, p_boss_id: String, p_gambits: Array, 
 	first_capture_this_turn_used = false
 	bishop_ricochet_used_this_turn = false
 	twin_shadows_used = false
+	second_wind_ready = false
 
 	var base_thresh: int = 4
 	if boss_id == "chronometer":
@@ -92,8 +94,20 @@ func apply_start_of_match_gambits() -> void:
 		var ptype: String = String(p["type"])
 		if has_gambit("castle_wall") and ptype == "rook":
 			p["shield"] = true
+		if has_gambit("rook_charge") and ptype == "rook":
+			p["phantom"] = 2
+		if has_gambit("pawn_wall") and ptype == "pawn":
+			p["shield"] = true
+		if has_gambit("mirror_cloak") and ptype == "bishop":
+			p["shield"] = true
 		if has_gambit("phantom_step") and ptype == "bishop":
 			p["phantom"] = 2
+		if has_gambit("phantom_knight") and ptype == "knight":
+			p["blessed"] = 2
+		if has_gambit("royal_guard") and ptype == "king":
+			p["shield"] = true
+		if has_gambit("ascension"):
+			p["blessed"] = 2
 		var val: int = int(GameData.PIECE_TYPES.get(ptype, {}).get("value", 1))
 		if val > highest_val:
 			highest_val = val
@@ -161,12 +175,16 @@ func get_legal_moves(piece: Dictionary) -> Array:
 		"pawn":
 			var dir: int = -1 if team == "player" else 1
 			var nr: int = r + dir
-			if in_bounds(c, nr) and not is_crumbled(c, nr) and get_piece_at(c, nr).is_empty():
-				moves.append(Vector2i(c, nr))
-				var can_double: bool = (team == "player" and has_gambit("vanguard") and not bool(piece.get("moved", false))) or (team == "enemy" and boss_id == "eclipse" and not bool(piece.get("moved", false)))
-				var nr2: int = r + dir * 2
-				if can_double and in_bounds(c, nr2) and not is_crumbled(c, nr2) and get_piece_at(c, nr2).is_empty():
-					moves.append(Vector2i(c, nr2))
+			if in_bounds(c, nr) and not is_crumbled(c, nr):
+				var fwd_occ: Dictionary = get_piece_at(c, nr)
+				if fwd_occ.is_empty():
+					moves.append(Vector2i(c, nr))
+					var can_double: bool = (team == "player" and has_gambit("vanguard") and not bool(piece.get("moved", false))) or (team == "enemy" and boss_id == "eclipse" and not bool(piece.get("moved", false)))
+					var nr2: int = r + dir * 2
+					if can_double and in_bounds(c, nr2) and not is_crumbled(c, nr2) and get_piece_at(c, nr2).is_empty():
+						moves.append(Vector2i(c, nr2))
+				elif team == "player" and has_gambit("berserker_pawn") and String(fwd_occ["team"]) != team:
+					moves.append(Vector2i(c, nr))
 			for dc in [-1, 1]:
 				var nc: int = c + dc
 				if not in_bounds(nc, nr) or is_crumbled(nc, nr):
@@ -308,12 +326,27 @@ func execute_move(piece_id: int, dst: Vector2i) -> Dictionary:
 				twin_shadows_used = true
 				result["spawn_reserve_pawn"] = true
 				result["gambit_notes"].append("Twin Pawn!")
+			if has_gambit("obsidian_blade") and (String(piece["type"]) == "knight" or String(piece["type"]) == "queen"):
+				result["gold_earned"] = int(result["gold_earned"]) + 3
+				result["gambit_notes"].append("Obsidian Blade +$3")
+			if has_gambit("phantom_knight") and String(piece["type"]) == "knight":
+				result["gold_earned"] = int(result["gold_earned"]) + 1
+				result["gambit_notes"].append("Spectral Steed +$1")
+			if has_gambit("royal_guard") and String(piece["type"]) == "king":
+				result["gold_earned"] = int(result["gold_earned"]) + 3
+				result["gambit_notes"].append("Royal Guard +$3")
+			if has_gambit("bounty_hunter") and count_team("enemy") == 0:
+				result["gold_earned"] = int(result["gold_earned"]) + 5
+				result["gambit_notes"].append("Bounty Ledger +$5")
 		else:
 			if int(target.get("blessed", 0)) > 0:
 				result["returned_to_reserve"] = true
 			if has_gambit("martyr_bounty"):
 				result["gold_earned"] = int(result["gold_earned"]) + 3
 				result["gambit_notes"].append("Martyr's Bounty +$3")
+			if has_gambit("second_wind"):
+				second_wind_ready = true
+				result["gambit_notes"].append("Second Wind Ready!")
 	else:
 		turns_without_capture += 1
 
@@ -363,6 +396,9 @@ func execute_move(piece_id: int, dst: Vector2i) -> Dictionary:
 					tile_uses[dst] = uses + 1
 					result["extra_move"] = true
 					result["tile_triggered"] = "boost"
+		if String(result["tile_triggered"]) != "" and has_gambit("alchemist"):
+			result["gold_earned"] = int(result["gold_earned"]) + 2
+			result["gambit_notes"].append("Tile Alchemist +$2")
 
 	return result
 

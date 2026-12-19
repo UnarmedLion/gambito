@@ -118,7 +118,7 @@ const STAGE_BOARDS := {
 	7: Vector2i(7, 7),
 }
 
-# 28 Synergistic Gambits
+# 44 Synergistic Gambits
 const GAMBITS := [
 	{"id": "pawn_tempo", "name": "Pawn Tempo", "rarity": "common", "cost": 4, "icon": "arrow", "color": Color(0.36, 0.78, 0.98), "desc": "Capturing with a Pawn grants 1 extra move this turn."},
 	{"id": "blood_gold", "name": "Blood Gold", "rarity": "common", "cost": 4, "icon": "coin", "color": Color(0.95, 0.77, 0.28), "desc": "Earn +$1 for every enemy piece you capture."},
@@ -148,6 +148,22 @@ const GAMBITS := [
 	{"id": "twin_shadows", "name": "Twin Shadows", "rarity": "rare", "cost": 8, "icon": "prism", "color": Color(0.80, 0.50, 0.98), "desc": "Once per match, capturing with a Knight spawns a Pawn in Reserve."},
 	{"id": "necromancer", "name": "Ledger of Echoes", "rarity": "rare", "cost": 7, "icon": "hex", "color": Color(0.34, 0.84, 0.64), "desc": "Graveyard revivals in the shop are 50% cheaper."},
 	{"id": "grandmaster_crown", "name": "Grandmaster Seal", "rarity": "legendary", "cost": 9, "icon": "star", "color": Color(0.96, 0.92, 0.74), "desc": "Grants +1 Gambit slot (up to 6 active Gambits)."},
+	{"id": "obsidian_blade", "name": "Obsidian Blade", "rarity": "rare", "cost": 7, "icon": "blade", "color": Color(0.92, 0.36, 0.48), "desc": "Capturing with a Knight or Queen grants +$3."},
+	{"id": "pawn_wall", "name": "Phalanx", "rarity": "common", "cost": 4, "icon": "shield", "color": Color(0.46, 0.78, 0.94), "desc": "Your Pawns begin every match Shielded."},
+	{"id": "silver_tongue", "name": "Gilded Broker", "rarity": "common", "cost": 5, "icon": "coin", "color": Color(0.96, 0.80, 0.34), "desc": "Shop Rerolls always cost $1."},
+	{"id": "bounty_hunter", "name": "Bounty Ledger", "rarity": "uncommon", "cost": 6, "icon": "chart", "color": Color(0.94, 0.68, 0.28), "desc": "Capturing the final enemy of a match pays +$5."},
+	{"id": "phantom_knight", "name": "Spectral Steed", "rarity": "uncommon", "cost": 5, "icon": "wave", "color": Color(0.76, 0.52, 0.98), "desc": "Knights start Blessed and pay +$1 on capture."},
+	{"id": "rook_charge", "name": "Siege Engine", "rarity": "rare", "cost": 7, "icon": "arrow", "color": Color(0.98, 0.56, 0.24), "desc": "Rooks start every match with Phantom status."},
+	{"id": "queen_gambit", "name": "Queen's Tribute", "rarity": "legendary", "cost": 9, "icon": "crown", "color": Color(0.98, 0.84, 0.36), "desc": "If a Queen is in your army, earn +$4 at match start."},
+	{"id": "alchemist", "name": "Tile Alchemist", "rarity": "uncommon", "cost": 6, "icon": "prism", "color": Color(0.36, 0.88, 0.92), "desc": "Triggering any Special Tile also grants +$2."},
+	{"id": "second_wind", "name": "Second Wind", "rarity": "rare", "cost": 8, "icon": "halo", "color": Color(0.38, 0.92, 0.72), "desc": "When a player piece falls, your next Reserve deploy enters Shielded & Blessed."},
+	{"id": "clockwork_edge", "name": "Clockwork Edge", "rarity": "uncommon", "cost": 5, "icon": "clock", "color": Color(0.96, 0.74, 0.32), "desc": "Every 3 turns in a match, automatically gain +$2."},
+	{"id": "royal_guard", "name": "Royal Guard", "rarity": "common", "cost": 5, "icon": "cross", "color": Color(0.94, 0.76, 0.34), "desc": "Your Kings start Shielded and pay +$3 on capture."},
+	{"id": "berserker_pawn", "name": "Pawn Vanguard", "rarity": "uncommon", "cost": 5, "icon": "chevron", "color": Color(0.96, 0.42, 0.36), "desc": "Pawns may also capture 1 tile straight forward."},
+	{"id": "mirror_cloak", "name": "Mirror Cloak", "rarity": "rare", "cost": 7, "icon": "eye", "color": Color(0.42, 0.86, 0.98), "desc": "Your Bishops begin every match Shielded."},
+	{"id": "abyssal_harvest", "name": "Void Harvest", "rarity": "uncommon", "cost": 6, "icon": "anchor", "color": Color(0.74, 0.46, 0.98), "desc": "Whenever any board tile crumbles, gain +$2."},
+	{"id": "lucky_charm", "name": "Gilded Wheel", "rarity": "rare", "cost": 7, "icon": "ring", "color": Color(0.98, 0.78, 0.28), "desc": "Piece Wheel spins always recruit at least 2 pieces."},
+	{"id": "ascension", "name": "Ascension Seal", "rarity": "legendary", "cost": 10, "icon": "orbit", "color": Color(0.98, 0.92, 0.70), "desc": "All player pieces begin every match Blessed."},
 ]
 
 static func get_gambit(gid: String) -> Dictionary:
