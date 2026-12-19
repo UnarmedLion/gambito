@@ -171,12 +171,21 @@ func _draw() -> void:
 				draw_rect(rect.grow(-3.0), Color(0.28, 0.84, 0.98, dp))
 				draw_rect(rect.grow(-3.0), UITheme.COL_CYAN, false, 2.4)
 
-	# Move targets (dots & capture rings)
+	# Move targets (dots, capture rings, & golden promotion crown rings)
+	var sel_piece: Dictionary = {}
+	if selected_coord.x >= 0 and selected_coord.y >= 0:
+		sel_piece = engine.get_piece_at(selected_coord.x, selected_coord.y)
+	var is_player_pawn_sel: bool = (not sel_piece.is_empty() and String(sel_piece["team"]) == "player" and String(sel_piece["type"]) == "pawn")
 	for mv_var in valid_moves:
 		var mv: Vector2i = mv_var
 		var rect := _tile_rect(mv.x, mv.y)
 		var occ: Dictionary = engine.get_piece_at(mv.x, mv.y)
-		if occ.is_empty():
+		if is_player_pawn_sel and mv.y == 0:
+			var cc: Vector2 = rect.get_center()
+			draw_circle(cc, _tile_size * 0.36, Color(0.97, 0.80, 0.34, 0.28))
+			draw_arc(cc, _tile_size * 0.38, 0.0, TAU, 32, UITheme.COL_GOLD, 3.6, true)
+			ArtRenderer.draw_gambit_icon(self, "crown", UITheme.COL_GOLD, cc, _tile_size * 0.22)
+		elif occ.is_empty():
 			draw_circle(rect.get_center(), _tile_size * 0.16, Color(0.16, 0.86, 0.56, 0.85))
 			draw_arc(rect.get_center(), _tile_size * 0.18, 0.0, TAU, 20, Color(0.05, 0.10, 0.12, 0.55), 1.5, true)
 		else:

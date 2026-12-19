@@ -5,6 +5,7 @@ var engine := ChessEngine.new()
 var sfx: SfxEngine
 
 var _bg_rect: ColorRect
+var _deco_layer: Control
 var _title_layer: Control
 var _match_layer: Control
 var _shop_layer: Control
@@ -85,6 +86,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_anim_t += delta
+	if _deco_layer != null:
+		_deco_layer.queue_redraw()
 	if _title_layer.visible and _title_emblem != null:
 		_title_emblem.queue_redraw()
 	if _match_layer.visible and _boss_canvas != null:
@@ -96,10 +99,52 @@ func _process(delta: float) -> void:
 
 func _build_background() -> void:
 	_bg_rect = ColorRect.new()
-	_bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg_rect.material = Shaders.make_bg_material()
 	add_child(_bg_rect)
+
+	_deco_layer = Control.new()
+	_deco_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_deco_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_deco_layer.draw.connect(_draw_art_deco_backdrop)
+	add_child(_deco_layer)
+
+func _draw_art_deco_backdrop() -> void:
+	var sz: Vector2 = _deco_layer.size
+	var c: Vector2 = sz * 0.5
+	var g_soft := Color(0.96, 0.78, 0.36, 0.08)
+	var g_faint := Color(0.96, 0.78, 0.36, 0.045)
+	var max_r: float = minf(sz.x, sz.y) * 0.48
+
+	# Rotating celestial compass rings & fine radial ticks
+	_deco_layer.draw_arc(c, max_r, 0.0, TAU, 96, g_faint, 1.5, true)
+	_deco_layer.draw_arc(c, max_r * 0.78, _anim_t * 0.06, _anim_t * 0.06 + PI * 1.4, 64, g_soft, 1.5, true)
+	_deco_layer.draw_arc(c, max_r * 0.78, _anim_t * 0.06 + PI * 1.55, _anim_t * 0.06 + PI * 1.9, 24, g_soft, 1.5, true)
+	_deco_layer.draw_arc(c, max_r * 1.18, -_anim_t * 0.04, -_anim_t * 0.04 + PI * 0.9, 48, g_faint, 1.2, true)
+	for i in range(16):
+		var ang: float = _anim_t * 0.02 + float(i) * (TAU / 16.0)
+		var p1 := c + Vector2(cos(ang), sin(ang)) * (max_r * 0.94)
+		var p2 := c + Vector2(cos(ang), sin(ang)) * (max_r * 1.03)
+		_deco_layer.draw_line(p1, p2, g_soft, 1.2, true)
+
+	# Art-Deco corner bracketsframing the entire viewport
+	var m: float = 16.0
+	var blen: float = 44.0
+	var bc := Color(0.96, 0.78, 0.36, 0.22)
+	var corners := [
+		[Vector2(m, m), Vector2(1, 0), Vector2(0, 1)],
+		[Vector2(sz.x - m, m), Vector2(-1, 0), Vector2(0, 1)],
+		[Vector2(m, sz.y - m), Vector2(1, 0), Vector2(0, -1)],
+		[Vector2(sz.x - m, sz.y - m), Vector2(-1, 0), Vector2(0, -1)],
+	]
+	for cr in corners:
+		var o: Vector2 = cr[0]
+		var dx: Vector2 = cr[1]
+		var dy: Vector2 = cr[2]
+		_deco_layer.draw_line(o, o + dx * blen, bc, 1.8, true)
+		_deco_layer.draw_line(o, o + dy * blen, bc, 1.8, true)
+		_deco_layer.draw_circle(o + (dx + dy) * 7.0, 2.2, bc)
 
 func _show_toast(msg: String) -> void:
 	if _lbl_toast != null:
@@ -568,7 +613,10 @@ func _refresh_match_ui() -> void:
 	_lbl_crumble.label_settings.font_color = UITheme.COL_CRIMSON if engine.turns_without_capture >= engine.crumble_threshold - 1 else UITheme.COL_AMBER
 	_lbl_turn.text = "YOUR TURN" if _player_turn else "OPPONENT TURN..."
 	_lbl_turn.label_settings.font_color = UITheme.COL_EMERALD if _player_turn else UITheme.COL_CRIMSON
-	if _player_turn and engine.extra_moves_left > 0:
+	if _player_turn and engine.count_team("player") == 0 and not _bench_pieces.is_empty():
+		_lbl_turn.text = "DEPLOY FROM RESERVE!"
+		_lbl_turn.label_settings.font_color = UITheme.COL_CYAN
+	elif _player_turn and engine.extra_moves_left > 0:
 		_lbl_turn.text = "EXTRA MOVE (%d)!" % engine.extra_moves_left
 		_lbl_turn.label_settings.font_color = UITheme.COL_GOLD
 

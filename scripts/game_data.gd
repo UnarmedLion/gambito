@@ -131,7 +131,7 @@ const GAMBITS := [
 	{"id": "time_dilator", "name": "Time Dilator", "rarity": "common", "cost": 4, "icon": "clock", "color": Color(0.96, 0.74, 0.34), "desc": "Adds +2 turns before the board Crumble ring triggers."},
 	{"id": "interest_bearing", "name": "Interest Ledger", "rarity": "common", "cost": 5, "icon": "chart", "color": Color(0.95, 0.77, 0.28), "desc": "Earn +$1 interest per $5 held after each match (max +$6)."},
 	{"id": "crumble_proof", "name": "Void Anchor", "rarity": "uncommon", "cost": 5, "icon": "anchor", "color": Color(0.68, 0.50, 0.98), "desc": "Pieces on Crumbling tiles return to Reserve instead of dying."},
-	{"id": "vanguard", "name": "Vanguard", "rarity": "common", "cost": 4, "icon": "chevron", "color": Color(0.96, 0.44, 0.36), "desc": "All Pawns may step 2 tiles forward on their first move."},
+	{"id": "vanguard", "name": "Vanguard", "rarity": "common", "cost": 4, "icon": "chevron", "color": Color(0.96, 0.44, 0.36), "desc": "Pawns may move 2 tiles forward on ANY turn (even after moving)."},
 	{"id": "bishop_ricochet", "name": "Bishop's Ricochet", "rarity": "rare", "cost": 7, "icon": "star", "color": Color(0.96, 0.62, 0.24), "desc": "Bishop captures grant +$2 and 1 extra move (once per turn)."},
 	{"id": "promotion_surge", "name": "Promotion Surge", "rarity": "rare", "cost": 7, "icon": "prism", "color": Color(0.44, 0.88, 0.98), "desc": "Promoting a Pawn grants Shielded, +$3, and an extra move."},
 	{"id": "golden_goose", "name": "Golden Goose", "rarity": "uncommon", "cost": 5, "icon": "ring", "color": Color(0.96, 0.80, 0.26), "desc": "Earn +$2 at the start of every match."},

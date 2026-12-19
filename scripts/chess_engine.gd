@@ -13,7 +13,8 @@ var boss_id: String = ""
 var gambits: Array = []
 var turn_number: int = 1
 var turns_without_capture: int = 0
-var crumble_threshold: int = 4
+var capture_this_round: bool = false
+var crumble_threshold: int = 6
 var extra_moves_left: int = 0
 var first_deploy_used: bool = false
 var first_capture_this_turn_used: bool = false
@@ -38,6 +39,7 @@ func setup_board(p_cols: int, p_rows: int, p_boss_id: String, p_gambits: Array, 
 	tile_uses.clear()
 	turn_number = 1
 	turns_without_capture = 0
+	capture_this_round = false
 	extra_moves_left = 0
 	first_deploy_used = false
 	first_capture_this_turn_used = false
@@ -45,11 +47,11 @@ func setup_board(p_cols: int, p_rows: int, p_boss_id: String, p_gambits: Array, 
 	twin_shadows_used = false
 	second_wind_ready = false
 
-	var base_thresh: int = 4
+	var base_thresh: int = 6
 	if boss_id == "chronometer":
-		base_thresh = 2
-	elif boss_id == "axiom":
 		base_thresh = 3
+	elif boss_id == "axiom":
+		base_thresh = 4
 	if has_gambit("time_dilator"):
 		base_thresh += 2
 	crumble_threshold = base_thresh
@@ -179,7 +181,7 @@ func get_legal_moves(piece: Dictionary) -> Array:
 				var fwd_occ: Dictionary = get_piece_at(c, nr)
 				if fwd_occ.is_empty():
 					moves.append(Vector2i(c, nr))
-					var can_double: bool = (team == "player" and has_gambit("vanguard") and not bool(piece.get("moved", false))) or (team == "enemy" and boss_id == "eclipse" and not bool(piece.get("moved", false)))
+					var can_double: bool = (team == "player" and (not bool(piece.get("moved", false)) or has_gambit("vanguard"))) or (team == "enemy" and boss_id == "eclipse" and not bool(piece.get("moved", false)))
 					var nr2: int = r + dir * 2
 					if can_double and in_bounds(c, nr2) and not is_crumbled(c, nr2) and get_piece_at(c, nr2).is_empty():
 						moves.append(Vector2i(c, nr2))
@@ -293,11 +295,13 @@ func execute_move(piece_id: int, dst: Vector2i) -> Dictionary:
 		if bool(target.get("shield", false)):
 			target["shield"] = false
 			result["shield_blocked"] = true
+			capture_this_round = true
 			turns_without_capture = 0
 			return result
 		# Capture succeeds
 		pieces.erase(target)
 		result["captured"] = target
+		capture_this_round = true
 		turns_without_capture = 0
 		if team == "player":
 			if has_gambit("blood_gold"):
@@ -348,7 +352,7 @@ func execute_move(piece_id: int, dst: Vector2i) -> Dictionary:
 				second_wind_ready = true
 				result["gambit_notes"].append("Second Wind Ready!")
 	else:
-		turns_without_capture += 1
+		pass
 
 	piece["col"] = dst.x
 	piece["row"] = dst.y
@@ -403,6 +407,7 @@ func execute_move(piece_id: int, dst: Vector2i) -> Dictionary:
 	return result
 
 func start_player_turn() -> void:
+	capture_this_round = false
 	first_capture_this_turn_used = false
 	bishop_ricochet_used_this_turn = false
 	extra_moves_left = 0
@@ -445,7 +450,12 @@ func advance_end_of_round() -> Dictionary:
 			enemies[0]["shield"] = true
 			ev["mirage_swapped"] = true
 
-	# Crumble mechanic
+	# Crumble mechanic: increment quiet counter ONCE per full round with no capture
+	if capture_this_round:
+		turns_without_capture = 0
+	else:
+		turns_without_capture += 1
+
 	if turns_without_capture >= crumble_threshold:
 		if not warning_tiles.is_empty():
 			for v_var in warning_tiles:
@@ -486,6 +496,19 @@ func _compute_next_crumble_ring() -> Array:
 	var alive_count: int = cols * rows - crumbled.size()
 	if alive_count - best_ring.size() < 4:
 		return []
+	# Avoid warning/crumbling tiles directly in front of a player Pawn about to promote
+	var filtered: Array = []
+	for v_var in best_ring:
+		var v: Vector2i = v_var
+		var protects_promo: bool = false
+		if v.y == 0:
+			var behind: Dictionary = get_piece_at(v.x, 1)
+			if not behind.is_empty() and String(behind["team"]) == "player" and String(behind["type"]) == "pawn":
+				protects_promo = true
+		if not protects_promo:
+			filtered.append(v)
+	if not filtered.is_empty():
+		best_ring = filtered
 	# Cap at 4 corner/edge tiles per wave so board shrinks smoothly
 	if best_ring.size() > 4:
 		best_ring.shuffle()
