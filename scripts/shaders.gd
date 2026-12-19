@@ -1,15 +1,15 @@
 class_name Shaders
 extends RefCounted
 
-# Smooth high-resolution velvet-slate swirl background shader (no pixelation, GL Compatibility safe)
+# Smooth high-resolution Royal Velvet burgundy/plum swirl background shader (GL Compatibility safe)
 const BG_SWIRL_CODE := """
 shader_type canvas_item;
 
-uniform vec4 colour_1 : source_color = vec4(0.10, 0.14, 0.24, 1.0);
-uniform vec4 colour_2 : source_color = vec4(0.06, 0.09, 0.16, 1.0);
-uniform vec4 colour_3 : source_color = vec4(0.03, 0.04, 0.09, 1.0);
-uniform float spin_speed = 0.20;
-uniform float contrast = 1.45;
+uniform vec4 colour_1 : source_color = vec4(0.24, 0.09, 0.13, 1.0);
+uniform vec4 colour_2 : source_color = vec4(0.14, 0.06, 0.10, 1.0);
+uniform vec4 colour_3 : source_color = vec4(0.06, 0.03, 0.05, 1.0);
+uniform float spin_speed = 0.18;
+uniform float contrast = 1.50;
 
 void fragment() {
 	vec2 centered = (UV - 0.5) * vec2(1.78, 1.0);

@@ -98,12 +98,13 @@ func _draw() -> void:
 		return
 	_compute_layout()
 
-	# Beveled outer wooden/slate frame with soft shadow
-	var frame := _board_rect.grow(10.0)
-	draw_rect(Rect2(frame.position + Vector2(0, 8), frame.size), Color(0, 0, 0, 0.45))
-	draw_rect(frame, Color(0.14, 0.17, 0.24))
-	draw_rect(frame, UITheme.COL_GOLD_DIM, false, 2.5)
-	draw_rect(_board_rect.grow(2.0), Color(0.06, 0.07, 0.11), false, 2.0)
+	# Beveled outer mahogany frame with double antique-brass trim & corner ticks
+	var frame := _board_rect.grow(12.0)
+	draw_rect(Rect2(frame.position + Vector2(0, 9), frame.size), Color(0.02, 0.0, 0.01, 0.56))
+	draw_rect(frame, Color(0.18, 0.10, 0.12))
+	draw_rect(frame, UITheme.COL_GOLD, false, 2.5)
+	draw_rect(frame.grow(-4.0), UITheme.COL_GOLD_DIM, false, 1.2)
+	draw_rect(_board_rect.grow(2.0), Color(0.07, 0.03, 0.05), false, 2.0)
 
 	var tiles_suppressed: bool = (engine.boss_id == "eclipse" and (engine.turn_number % 2 == 0))
 

@@ -388,43 +388,243 @@ static func draw_boss_sigil(canvas: CanvasItem, boss_id: String, center: Vector2
 			canvas.draw_arc(center, radius * 0.22, 0.0, TAU, 24, UITheme.COL_IVORY, 2.0, true)
 
 static func draw_gambit_icon(canvas: CanvasItem, icon_type: String, accent: Color, center: Vector2, r: float) -> void:
-	canvas.draw_circle(center, r * 1.15, Color(accent.r, accent.g, accent.b, 0.18))
-	canvas.draw_arc(center, r * 1.08, 0.0, TAU, 24, Color(accent.r, accent.g, accent.b, 0.72), 1.8, true)
+	# Ornate gilded velvet medallion frame
+	canvas.draw_circle(center + Vector2(0, r * 0.08), r * 1.12, Color(0, 0, 0, 0.38))
+	canvas.draw_circle(center, r * 1.12, Color(0.11, 0.06, 0.08, 0.96))
+	canvas.draw_circle(center, r * 1.04, Color(accent.r, accent.g, accent.b, 0.16))
+	canvas.draw_arc(center, r * 1.12, 0.0, TAU, 32, Color(accent.r, accent.g, accent.b, 0.92), maxf(1.8, r * 0.09), true)
+	canvas.draw_arc(center, r * 0.94, 0.0, TAU, 28, Color(0.97, 0.94, 0.86, 0.25), maxf(1.0, r * 0.045), true)
+
+	var iv: Color = UITheme.COL_IVORY
+	var lw: float = maxf(1.8, r * 0.09)
+
 	match icon_type:
+		"arrow":
+			# Diagonal tempo lance with motion chevron
+			var p1 := center + Vector2(-r * 0.56, r * 0.54)
+			var p2 := center + Vector2(r * 0.52, -r * 0.52)
+			canvas.draw_line(p1, p2, accent, lw * 1.2, true)
+			var head := PackedVector2Array([
+				p2,
+				center + Vector2(r * 0.06, -r * 0.56),
+				center + Vector2(r * 0.56, -r * 0.06),
+			])
+			canvas.draw_colored_polygon(head, accent)
+			canvas.draw_polyline(PackedVector2Array([center + Vector2(-r * 0.58, r * 0.08), center + Vector2(-r * 0.22, -r * 0.02), center + Vector2(-r * 0.30, r * 0.38)]), iv, lw * 0.8, true)
+		"coin":
+			# Embossed double-rimmed sovereign coin with diamond center
+			canvas.draw_circle(center, r * 0.68, accent)
+			canvas.draw_arc(center, r * 0.68, 0.0, TAU, 24, iv, lw * 0.65, true)
+			canvas.draw_arc(center, r * 0.48, 0.0, TAU, 20, UITheme.COL_PANEL_DARK, lw * 0.85, true)
+			var dia := PackedVector2Array([
+				center + Vector2(0, -r * 0.26),
+				center + Vector2(r * 0.24, 0),
+				center + Vector2(0, r * 0.26),
+				center + Vector2(-r * 0.24, 0),
+			])
+			canvas.draw_colored_polygon(dia, iv)
 		"crown":
+			# Sculpted 3-point royal crown with jewel pips
 			var p := PackedVector2Array([
-				center + Vector2(-r * 0.65, r * 0.42),
-				center + Vector2(-r * 0.72, -r * 0.30),
-				center + Vector2(-r * 0.25, r * 0.05),
-				center + Vector2(0, -r * 0.55),
-				center + Vector2(r * 0.25, r * 0.05),
-				center + Vector2(r * 0.72, -r * 0.30),
-				center + Vector2(r * 0.65, r * 0.42),
+				center + Vector2(-r * 0.62, r * 0.40),
+				center + Vector2(-r * 0.68, -r * 0.24),
+				center + Vector2(-r * 0.24, r * 0.04),
+				center + Vector2(0, -r * 0.52),
+				center + Vector2(r * 0.24, r * 0.04),
+				center + Vector2(r * 0.68, -r * 0.24),
+				center + Vector2(r * 0.62, r * 0.40),
 			])
 			canvas.draw_colored_polygon(p, accent)
-		"coin":
-			canvas.draw_circle(center, r * 0.68, accent)
-			canvas.draw_arc(center, r * 0.48, 0.0, TAU, 20, UITheme.COL_PANEL_DARK, 1.8, true)
+			var closed := PackedVector2Array(p)
+			closed.append(p[0])
+			canvas.draw_polyline(closed, iv, lw * 0.6, true)
+			canvas.draw_rect(Rect2(center.x - r * 0.60, center.y + r * 0.44, r * 1.20, r * 0.14), iv)
+			canvas.draw_circle(center + Vector2(0, -r * 0.58), r * 0.09, iv)
+			canvas.draw_circle(center + Vector2(-r * 0.68, -r * 0.30), r * 0.07, iv)
+			canvas.draw_circle(center + Vector2(r * 0.68, -r * 0.30), r * 0.07, iv)
+		"bolt":
+			# Faceted lightning flash
+			var b := PackedVector2Array([
+				center + Vector2(r * 0.14, -r * 0.66),
+				center + Vector2(-r * 0.42, r * 0.06),
+				center + Vector2(r * 0.02, r * 0.06),
+				center + Vector2(-r * 0.18, r * 0.68),
+				center + Vector2(r * 0.44, -r * 0.10),
+				center + Vector2(r * 0.02, -r * 0.10),
+			])
+			canvas.draw_colored_polygon(b, accent)
+			var bc := PackedVector2Array(b)
+			bc.append(b[0])
+			canvas.draw_polyline(bc, iv, lw * 0.55, true)
+		"diamond":
+			# Faceted twin-cut gem
+			var outer := PackedVector2Array([
+				center + Vector2(0, -r * 0.68),
+				center + Vector2(r * 0.60, 0),
+				center + Vector2(0, r * 0.68),
+				center + Vector2(-r * 0.60, 0),
+			])
+			canvas.draw_colored_polygon(outer, accent)
+			var oc := PackedVector2Array(outer)
+			oc.append(outer[0])
+			canvas.draw_polyline(oc, iv, lw * 0.65, true)
+			canvas.draw_line(outer[0], outer[2], Color(iv.r, iv.g, iv.b, 0.55), lw * 0.55, true)
+			canvas.draw_line(outer[1], outer[3], Color(iv.r, iv.g, iv.b, 0.55), lw * 0.55, true)
+		"cross":
+			# Four-way diagonal compass cross
+			for i in range(4):
+				var ang: float = deg_to_rad(45.0 + 90.0 * float(i))
+				var tip := center + Vector2(cos(ang), sin(ang)) * r * 0.66
+				canvas.draw_line(center, tip, accent, lw * 1.15, true)
+				canvas.draw_circle(tip, r * 0.12, iv)
+			canvas.draw_circle(center, r * 0.18, iv)
 		"shield":
-			var hex := PackedVector2Array()
-			for i in range(6):
-				var ang: float = deg_to_rad(60.0 * i - 30.0)
-				hex.append(center + Vector2(cos(ang), sin(ang)) * r * 0.72)
-			canvas.draw_colored_polygon(hex, accent)
-		"star", "spark":
+			# Layered kite/hex aegis crest with central rib
+			var sh := PackedVector2Array([
+				center + Vector2(0, -r * 0.68),
+				center + Vector2(r * 0.58, -r * 0.34),
+				center + Vector2(r * 0.50, r * 0.24),
+				center + Vector2(0, r * 0.68),
+				center + Vector2(-r * 0.50, r * 0.24),
+				center + Vector2(-r * 0.58, -r * 0.34),
+			])
+			canvas.draw_colored_polygon(sh, accent)
+			var sc := PackedVector2Array(sh)
+			sc.append(sh[0])
+			canvas.draw_polyline(sc, iv, lw * 0.7, true)
+			canvas.draw_line(center + Vector2(0, -r * 0.52), center + Vector2(0, r * 0.50), iv, lw * 0.75, true)
+		"halo":
+			# Radiant double ring with 8 star rays
+			for i in range(8):
+				var ang: float = float(i) * (TAU / 8.0)
+				canvas.draw_line(center + Vector2(cos(ang), sin(ang)) * r * 0.42, center + Vector2(cos(ang), sin(ang)) * r * 0.72, accent, lw * 0.75, true)
+			canvas.draw_arc(center, r * 0.38, 0.0, TAU, 24, iv, lw * 0.9, true)
+			canvas.draw_circle(center, r * 0.16, accent)
+		"clock":
+			# Miniature chronometer dial with hands
+			canvas.draw_arc(center, r * 0.64, 0.0, TAU, 28, accent, lw * 0.95, true)
+			for i in range(4):
+				var ang: float = float(i) * (TAU / 4.0)
+				canvas.draw_line(center + Vector2(cos(ang), sin(ang)) * r * 0.46, center + Vector2(cos(ang), sin(ang)) * r * 0.62, iv, lw * 0.65, true)
+			canvas.draw_line(center, center + Vector2(0, -r * 0.42), iv, lw * 0.85, true)
+			canvas.draw_line(center, center + Vector2(r * 0.30, r * 0.14), accent, lw * 0.85, true)
+			canvas.draw_circle(center, r * 0.08, iv)
+		"chart":
+			# Ascending 3-bar gilded ledger & trend arrow
+			canvas.draw_rect(Rect2(center.x - r * 0.54, center.y + r * 0.12, r * 0.26, r * 0.40), accent)
+			canvas.draw_rect(Rect2(center.x - r * 0.13, center.y - r * 0.12, r * 0.26, r * 0.64), accent)
+			canvas.draw_rect(Rect2(center.x + r * 0.28, center.y - r * 0.40, r * 0.26, r * 0.92), iv)
+			canvas.draw_line(center + Vector2(-r * 0.56, r * 0.0), center + Vector2(r * 0.42, -r * 0.58), iv, lw * 0.75, true)
+		"anchor":
+			# Geometric void-anchor
+			canvas.draw_arc(center + Vector2(0, -r * 0.46), r * 0.16, 0.0, TAU, 16, iv, lw * 0.8, true)
+			canvas.draw_line(center + Vector2(0, -r * 0.28), center + Vector2(0, r * 0.54), accent, lw * 1.1, true)
+			canvas.draw_line(center + Vector2(-r * 0.36, -r * 0.06), center + Vector2(r * 0.36, -r * 0.06), iv, lw * 0.85, true)
+			canvas.draw_arc(center + Vector2(0, r * 0.08), r * 0.48, deg_to_rad(20.0), deg_to_rad(160.0), 20, accent, lw * 1.0, true)
+		"chevron":
+			# Stacked double vanguard chevrons
+			for off in [-r * 0.18, r * 0.24]:
+				var chev := PackedVector2Array([
+					center + Vector2(-r * 0.52, off + r * 0.24),
+					center + Vector2(0, off - r * 0.30),
+					center + Vector2(r * 0.52, off + r * 0.24),
+				])
+				canvas.draw_polyline(chev, accent if off < 0.0 else iv, lw * 1.1, true)
+		"star":
+			# 8-point compass star with ivory core
 			var s := PackedVector2Array()
 			for i in range(8):
 				var ang: float = float(i) * (TAU / 8.0) - PI * 0.5
-				var rad: float = r * (0.78 if i % 2 == 0 else 0.34)
+				var rad: float = r * (0.72 if i % 2 == 0 else 0.30)
 				s.append(center + Vector2(cos(ang), sin(ang)) * rad)
 			canvas.draw_colored_polygon(s, accent)
-		"bolt", "chevron":
-			var b := PackedVector2Array([
-				center + Vector2(-r * 0.52, r * 0.25),
-				center + Vector2(0, -r * 0.55),
-				center + Vector2(r * 0.52, r * 0.25),
+			var sc := PackedVector2Array(s)
+			sc.append(s[0])
+			canvas.draw_polyline(sc, iv, lw * 0.55, true)
+			canvas.draw_circle(center, r * 0.16, iv)
+		"prism":
+			# Refraction triangle with split light rays
+			var tri := PackedVector2Array([
+				center + Vector2(0, -r * 0.62),
+				center + Vector2(r * 0.60, r * 0.48),
+				center + Vector2(-r * 0.60, r * 0.48),
 			])
-			canvas.draw_polyline(b, accent, 3.0, true)
+			canvas.draw_colored_polygon(tri, Color(accent.r, accent.g, accent.b, 0.36))
+			var tc := PackedVector2Array(tri)
+			tc.append(tri[0])
+			canvas.draw_polyline(tc, accent, lw * 0.95, true)
+			canvas.draw_line(center + Vector2(-r * 0.72, r * 0.04), center + Vector2(-r * 0.10, -r * 0.02), iv, lw * 0.75, true)
+			canvas.draw_line(center + Vector2(r * 0.10, -r * 0.02), center + Vector2(r * 0.72, -r * 0.24), UITheme.COL_GOLD, lw * 0.65, true)
+			canvas.draw_line(center + Vector2(r * 0.10, -r * 0.02), center + Vector2(r * 0.72, r * 0.20), UITheme.COL_CYAN, lw * 0.65, true)
+		"ring":
+			# Interlocking twin golden bands
+			canvas.draw_arc(center + Vector2(-r * 0.22, 0), r * 0.42, 0.0, TAU, 24, accent, lw * 1.0, true)
+			canvas.draw_arc(center + Vector2(r * 0.22, 0), r * 0.42, 0.0, TAU, 24, iv, lw * 0.9, true)
+		"hex":
+			# Nested sacred hexagon seal
+			var outer := PackedVector2Array()
+			var inner := PackedVector2Array()
+			for i in range(6):
+				var ang: float = deg_to_rad(60.0 * float(i) - 30.0)
+				outer.append(center + Vector2(cos(ang), sin(ang)) * r * 0.66)
+				inner.append(center + Vector2(cos(ang + 0.52), sin(ang + 0.52)) * r * 0.36)
+			outer.append(outer[0])
+			inner.append(inner[0])
+			canvas.draw_polyline(outer, accent, lw * 0.95, true)
+			canvas.draw_polyline(inner, iv, lw * 0.7, true)
+			canvas.draw_circle(center, r * 0.12, accent)
+		"spark":
+			# 4-point radiant flare with orbiting dots
+			var sp := PackedVector2Array([
+				center + Vector2(0, -r * 0.70),
+				center + Vector2(r * 0.18, -r * 0.18),
+				center + Vector2(r * 0.70, 0),
+				center + Vector2(r * 0.18, r * 0.18),
+				center + Vector2(0, r * 0.70),
+				center + Vector2(-r * 0.18, r * 0.18),
+				center + Vector2(-r * 0.70, 0),
+				center + Vector2(-r * 0.18, -r * 0.18),
+			])
+			canvas.draw_colored_polygon(sp, accent)
+			canvas.draw_circle(center + Vector2(-r * 0.42, -r * 0.42), r * 0.08, iv)
+			canvas.draw_circle(center + Vector2(r * 0.42, r * 0.42), r * 0.08, iv)
+		"blade":
+			# Crossed executioner daggers
+			canvas.draw_line(center + Vector2(-r * 0.52, r * 0.52), center + Vector2(r * 0.52, -r * 0.52), iv, lw * 1.05, true)
+			canvas.draw_line(center + Vector2(r * 0.52, r * 0.52), center + Vector2(-r * 0.52, -r * 0.52), accent, lw * 1.05, true)
+			canvas.draw_circle(center, r * 0.14, accent)
+			canvas.draw_line(center + Vector2(-r * 0.54, r * 0.24), center + Vector2(-r * 0.24, r * 0.54), accent, lw * 0.85, true)
+			canvas.draw_line(center + Vector2(r * 0.54, r * 0.24), center + Vector2(r * 0.24, r * 0.54), iv, lw * 0.85, true)
+		"wave":
+			# Layered spectral sine arcs
+			for row_i in range(-1, 2):
+				var pts := PackedVector2Array()
+				var oy: float = float(row_i) * r * 0.30
+				for s in range(13):
+					var f: float = float(s) / 12.0
+					var px: float = lerpf(-r * 0.60, r * 0.60, f)
+					var py: float = oy + sin(f * TAU) * r * 0.16
+					pts.append(center + Vector2(px, py))
+				canvas.draw_polyline(pts, accent if row_i == 0 else iv, lw * 0.85, true)
+		"eye":
+			# Geometric sniper reticle / diamond eye
+			var eye_p := PackedVector2Array([
+				center + Vector2(-r * 0.66, 0),
+				center + Vector2(0, -r * 0.42),
+				center + Vector2(r * 0.66, 0),
+				center + Vector2(0, r * 0.42),
+				center + Vector2(-r * 0.66, 0),
+			])
+			canvas.draw_polyline(eye_p, accent, lw * 0.9, true)
+			canvas.draw_arc(center, r * 0.26, 0.0, TAU, 20, iv, lw * 0.75, true)
+			canvas.draw_circle(center, r * 0.11, accent)
+		"orbit":
+			# Central core with dual orbital arcs & satellite nodes
+			canvas.draw_arc(center, r * 0.64, -0.4, 2.5, 24, accent, lw * 0.85, true)
+			canvas.draw_arc(center, r * 0.64, 2.8, 5.7, 24, iv, lw * 0.75, true)
+			canvas.draw_circle(center, r * 0.22, accent)
+			canvas.draw_circle(center + Vector2(r * 0.56, -r * 0.30), r * 0.12, iv)
+			canvas.draw_circle(center + Vector2(-r * 0.56, r * 0.30), r * 0.12, accent)
 		_:
 			var d := PackedVector2Array([
 				center + Vector2(0, -r * 0.68),
@@ -433,4 +633,68 @@ static func draw_gambit_icon(canvas: CanvasItem, icon_type: String, accent: Colo
 				center + Vector2(-r * 0.68, 0),
 			])
 			canvas.draw_colored_polygon(d, accent)
-			canvas.draw_circle(center, r * 0.22, UITheme.COL_IVORY)
+			canvas.draw_circle(center, r * 0.22, iv)
+
+static func draw_consumable_icon(canvas: CanvasItem, kind: String, center: Vector2, r: float) -> void:
+	var gold: Color = UITheme.COL_GOLD
+	var iv: Color = UITheme.COL_IVORY
+	var lw: float = maxf(1.6, r * 0.10)
+	match kind:
+		"wheel":
+			# 3-reel mechanical gilded wheel
+			canvas.draw_rect(Rect2(center.x - r * 0.86, center.y - r * 0.54, r * 1.72, r * 1.08), Color(0.12, 0.07, 0.09, 0.96))
+			canvas.draw_rect(Rect2(center.x - r * 0.86, center.y - r * 0.54, r * 1.72, r * 1.08), gold, false, lw)
+			for off in [-r * 0.50, 0.0, r * 0.50]:
+				canvas.draw_rect(Rect2(center.x + off - r * 0.19, center.y - r * 0.36, r * 0.38, r * 0.72), Color(0.24, 0.15, 0.18))
+				canvas.draw_circle(center + Vector2(off, 0), r * 0.11, gold if off == 0.0 else iv)
+		"revive":
+			# Radiant rising pawn inside a violet-emerald arch
+			canvas.draw_arc(center + Vector2(0, r * 0.12), r * 0.76, PI, TAU, 24, UITheme.COL_VIOLET, lw * 1.0, true)
+			canvas.draw_arc(center + Vector2(0, r * 0.12), r * 0.58, PI, TAU, 20, UITheme.COL_EMERALD, lw * 0.8, true)
+			canvas.draw_circle(center + Vector2(0, -r * 0.24), r * 0.20, iv)
+			var base := PackedVector2Array([
+				center + Vector2(-r * 0.32, r * 0.52),
+				center + Vector2(-r * 0.16, r * 0.04),
+				center + Vector2(r * 0.16, r * 0.04),
+				center + Vector2(r * 0.32, r * 0.52),
+			])
+			canvas.draw_colored_polygon(base, iv)
+			canvas.draw_line(center + Vector2(0, -r * 0.76), center + Vector2(0, -r * 0.48), gold, lw, true)
+		"reroll":
+			# Twin curved circular refresh arrows
+			canvas.draw_arc(center, r * 0.62, deg_to_rad(20.0), deg_to_rad(155.0), 20, UITheme.COL_CYAN, lw * 1.05, true)
+			canvas.draw_arc(center, r * 0.62, deg_to_rad(200.0), deg_to_rad(335.0), 20, gold, lw * 1.05, true)
+			canvas.draw_circle(center, r * 0.14, iv)
+		"coin_stack":
+			for i in range(3):
+				var oy: float = float(1 - i) * r * 0.28
+				canvas.draw_set_transform(center + Vector2(0, oy), 0.0, Vector2(1.0, 0.48))
+				canvas.draw_circle(Vector2.ZERO, r * 0.66, gold if i == 2 else UITheme.COL_GOLD_DIM)
+				canvas.draw_arc(Vector2.ZERO, r * 0.66, 0.0, TAU, 20, iv if i == 2 else Color(0.2, 0.12, 0.08), lw * 0.8, true)
+				canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"crumble":
+			var sq := Rect2(center.x - r * 0.62, center.y - r * 0.62, r * 1.24, r * 1.24)
+			canvas.draw_rect(sq, Color(0.26, 0.14, 0.10))
+			canvas.draw_rect(sq, UITheme.COL_AMBER, false, lw)
+			var crack := PackedVector2Array([
+				center + Vector2(-r * 0.44, -r * 0.56),
+				center + Vector2(-r * 0.04, -r * 0.08),
+				center + Vector2(r * 0.20, r * 0.14),
+				center + Vector2(r * 0.46, r * 0.58),
+			])
+			canvas.draw_polyline(crack, UITheme.COL_CRIMSON, lw * 1.05, true)
+		"grave":
+			var st := PackedVector2Array([
+				center + Vector2(-r * 0.48, r * 0.62),
+				center + Vector2(-r * 0.48, -r * 0.16),
+				center + Vector2(-r * 0.22, -r * 0.56),
+				center + Vector2(r * 0.22, -r * 0.56),
+				center + Vector2(r * 0.48, -r * 0.16),
+				center + Vector2(r * 0.48, r * 0.62),
+			])
+			canvas.draw_colored_polygon(st, Color(0.28, 0.22, 0.25))
+			var sc := PackedVector2Array(st)
+			sc.append(st[0])
+			canvas.draw_polyline(sc, UITheme.COL_MUTED, lw * 0.85, true)
+			canvas.draw_line(center + Vector2(0, -r * 0.30), center + Vector2(0, r * 0.28), iv, lw * 0.8, true)
+			canvas.draw_line(center + Vector2(-r * 0.22, -r * 0.06), center + Vector2(r * 0.22, -r * 0.06), iv, lw * 0.8, true)

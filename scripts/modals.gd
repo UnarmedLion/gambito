@@ -132,7 +132,20 @@ func show_tile_placement(mod_id: String, bsize: Vector2i, existing_tiles: Dictio
 	var vb := _make_card(Vector2(560, 470), mcol)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 
-	vb.add_child(UITheme.make_label("PLACE %s" % String(info.get("name", mod_id)).to_upper(), 22, mcol, HORIZONTAL_ALIGNMENT_CENTER, 2))
+	var hdr_row := HBoxContainer.new()
+	hdr_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr_row.add_theme_constant_override("separation", 12)
+	vb.add_child(hdr_row)
+	var prev := Control.new()
+	prev.custom_minimum_size = Vector2(44, 44)
+	var mod_cap := mod_id
+	prev.draw.connect(func():
+		var tr := Rect2(Vector2.ZERO, prev.size)
+		prev.draw_rect(tr, UITheme.TILE_DARK)
+		ArtRenderer.draw_tile_mod(prev, mod_cap, tr, 0.4, false)
+	)
+	hdr_row.add_child(prev)
+	hdr_row.add_child(UITheme.make_label("PLACE %s" % String(info.get("name", mod_id)).to_upper(), 22, mcol, HORIZONTAL_ALIGNMENT_CENTER, 2))
 	vb.add_child(UITheme.make_label(String(info.get("desc", "")), 14, UITheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, 1))
 
 	var grid := GridContainer.new()
@@ -302,14 +315,26 @@ func show_codex() -> void:
 	for g in GameData.GAMBITS:
 		var rc := UITheme.rarity_color(String(g["rarity"]))
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(380, 78)
-		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 10, 2, 8))
+		card.custom_minimum_size = Vector2(390, 88)
+		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 12, 2, 10))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		var g_ic := Control.new()
+		g_ic.custom_minimum_size = Vector2(54, 54)
+		var g_icon_type: String = String(g.get("icon", "diamond"))
+		var g_accent: Color = g.get("color", rc)
+		g_ic.draw.connect(func():
+			ArtRenderer.draw_gambit_icon(g_ic, g_icon_type, g_accent, g_ic.size * 0.5, 22.0)
+		)
+		row.add_child(g_ic)
 		var col := VBoxContainer.new()
-		card.add_child(col)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(UITheme.make_label("%s  •  $%d  [%s]" % [String(g["name"]), int(g["cost"]), String(g["rarity"]).to_upper()], 15, rc, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		var dl := UITheme.make_label(String(g["desc"]), 13, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(dl)
+		row.add_child(col)
 		g_grid.add_child(card)
 
 	# Tab 3: Tiles
@@ -322,10 +347,23 @@ func show_codex() -> void:
 	for tk in GameData.TILE_MODS.keys():
 		var info: Dictionary = GameData.TILE_MODS[tk]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(760, 62)
-		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, info["color"], 10, 2, 10))
+		card.custom_minimum_size = Vector2(780, 74)
+		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, info["color"], 12, 2, 10))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		card.add_child(row)
+		var t_prev := Control.new()
+		t_prev.custom_minimum_size = Vector2(52, 52)
+		var tk_cap: String = String(tk)
+		t_prev.draw.connect(func():
+			var tr := Rect2(Vector2.ZERO, t_prev.size)
+			t_prev.draw_rect(tr, UITheme.TILE_DARK)
+			ArtRenderer.draw_tile_mod(t_prev, tk_cap, tr, 0.4, false)
+		)
+		row.add_child(t_prev)
 		var col := VBoxContainer.new()
-		card.add_child(col)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(UITheme.make_label("%s  ($%d)" % [String(info["name"]), int(info["cost"])], 16, info["color"], HORIZONTAL_ALIGNMENT_LEFT, 1))
 		col.add_child(UITheme.make_label(String(info["desc"]), 14, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0))
+		row.add_child(col)
 		t_vb.add_child(card)

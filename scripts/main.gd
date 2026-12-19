@@ -53,6 +53,7 @@ var _seed_input: LineEdit
 var _btn_continue: Button
 
 func _ready() -> void:
+	theme = UITheme.build_global_theme()
 	run.load_all()
 	sfx = SfxEngine.new()
 	add_child(sfx)
@@ -225,15 +226,29 @@ func _build_match_screen() -> void:
 	top_bar.add_child(top_hb)
 
 	_lbl_stage = UITheme.make_label("STAGE 1 • M1", 17, UITheme.COL_IVORY, HORIZONTAL_ALIGNMENT_LEFT, 2)
-	_lbl_stage.custom_minimum_size = Vector2(142, 0)
+	_lbl_stage.custom_minimum_size = Vector2(132, 0)
 	top_hb.add_child(_lbl_stage)
 
-	_lbl_gold = UITheme.make_label("$6", 22, UITheme.COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER, 2)
-	_lbl_gold.custom_minimum_size = Vector2(72, 0)
+	var coin_ic := Control.new()
+	coin_ic.custom_minimum_size = Vector2(28, 28)
+	coin_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(coin_ic, "coin_stack", coin_ic.size * 0.5, 11.5)
+	)
+	top_hb.add_child(coin_ic)
+
+	_lbl_gold = UITheme.make_label("$6", 22, UITheme.COL_GOLD, HORIZONTAL_ALIGNMENT_LEFT, 2)
+	_lbl_gold.custom_minimum_size = Vector2(54, 0)
 	top_hb.add_child(_lbl_gold)
 
-	_lbl_crumble = UITheme.make_label("CRUMBLE: 0/4", 15, UITheme.COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER, 1)
-	_lbl_crumble.custom_minimum_size = Vector2(138, 0)
+	var crumb_ic := Control.new()
+	crumb_ic.custom_minimum_size = Vector2(26, 26)
+	crumb_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(crumb_ic, "crumble", crumb_ic.size * 0.5, 11.0)
+	)
+	top_hb.add_child(crumb_ic)
+
+	_lbl_crumble = UITheme.make_label("CRUMBLE: 0/4", 15, UITheme.COL_AMBER, HORIZONTAL_ALIGNMENT_LEFT, 1)
+	_lbl_crumble.custom_minimum_size = Vector2(128, 0)
 	top_hb.add_child(_lbl_crumble)
 
 	_gambit_bar = HBoxContainer.new()
@@ -283,8 +298,18 @@ func _build_match_screen() -> void:
 	_reserve_list.add_theme_constant_override("separation", 6)
 	res_scroll.add_child(_reserve_list)
 
+	var grave_hb := HBoxContainer.new()
+	grave_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	grave_hb.add_theme_constant_override("separation", 6)
+	left_vb.add_child(grave_hb)
+	var grave_ic := Control.new()
+	grave_ic.custom_minimum_size = Vector2(22, 22)
+	grave_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(grave_ic, "grave", grave_ic.size * 0.5, 9.5)
+	)
+	grave_hb.add_child(grave_ic)
 	_lbl_grave = UITheme.make_label("Graveyard: 0", 14, UITheme.COL_MUTED, HORIZONTAL_ALIGNMENT_CENTER, 1)
-	left_vb.add_child(_lbl_grave)
+	grave_hb.add_child(_lbl_grave)
 
 	# Center: Board + Status Strip
 	var center_vb := VBoxContainer.new()
@@ -396,9 +421,17 @@ func _build_shop_screen() -> void:
 	gt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	g_hdr.add_child(gt)
 	_btn_reroll = Button.new()
-	_btn_reroll.text = "REROLL ($2)"
-	_btn_reroll.custom_minimum_size = Vector2(140, 36)
-	UITheme.style_button(_btn_reroll, UITheme.COL_CYAN.darkened(0.25), 14, 8)
+	_btn_reroll.text = "      REROLL ($2)"
+	_btn_reroll.custom_minimum_size = Vector2(166, 38)
+	UITheme.style_button(_btn_reroll, UITheme.COL_CYAN.darkened(0.28), 14, 10, UITheme.COL_CYAN)
+	var rr_ic := Control.new()
+	rr_ic.custom_minimum_size = Vector2(24, 24)
+	rr_ic.position = Vector2(10, 7)
+	rr_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rr_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(rr_ic, "reroll", Vector2(12, 12), 10.0)
+	)
+	_btn_reroll.add_child(rr_ic)
 	_btn_reroll.pressed.connect(_on_reroll_shop)
 	g_hdr.add_child(_btn_reroll)
 	_shop_gambits_box = HBoxContainer.new()
@@ -435,16 +468,32 @@ func _build_shop_screen() -> void:
 	a_vb.add_child(UITheme.make_label("RECRUIT & RESTORE", 17, UITheme.COL_IVORY, HORIZONTAL_ALIGNMENT_CENTER, 1))
 
 	_btn_wheel = Button.new()
-	_btn_wheel.text = "SPIN PIECE WHEEL ($4)"
-	_btn_wheel.custom_minimum_size = Vector2(300, 54)
-	UITheme.style_button(_btn_wheel, UITheme.COL_AMBER.darkened(0.18), 18, 12, UITheme.COL_GOLD)
+	_btn_wheel.text = "      SPIN PIECE WHEEL ($4)"
+	_btn_wheel.custom_minimum_size = Vector2(316, 58)
+	UITheme.style_button(_btn_wheel, UITheme.COL_AMBER.darkened(0.24), 17, 12, UITheme.COL_GOLD)
+	var wh_ic := Control.new()
+	wh_ic.custom_minimum_size = Vector2(34, 34)
+	wh_ic.position = Vector2(12, 12)
+	wh_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wh_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(wh_ic, "wheel", Vector2(17, 17), 15.0)
+	)
+	_btn_wheel.add_child(wh_ic)
 	_btn_wheel.pressed.connect(_on_spin_wheel_pressed)
 	a_vb.add_child(_btn_wheel)
 
 	_btn_revive = Button.new()
-	_btn_revive.text = "REVIVE PIECE ($6)"
-	_btn_revive.custom_minimum_size = Vector2(300, 48)
-	UITheme.style_button(_btn_revive, UITheme.COL_VIOLET.darkened(0.22), 16, 12, UITheme.COL_VIOLET)
+	_btn_revive.text = "      REVIVE PIECE ($6)"
+	_btn_revive.custom_minimum_size = Vector2(316, 54)
+	UITheme.style_button(_btn_revive, UITheme.COL_VIOLET.darkened(0.28), 16, 12, UITheme.COL_VIOLET)
+	var rv_ic := Control.new()
+	rv_ic.custom_minimum_size = Vector2(32, 32)
+	rv_ic.position = Vector2(12, 11)
+	rv_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rv_ic.draw.connect(func():
+		ArtRenderer.draw_consumable_icon(rv_ic, "revive", Vector2(16, 16), 14.0)
+	)
+	_btn_revive.add_child(rv_ic)
 	_btn_revive.pressed.connect(_on_revive_pressed)
 	a_vb.add_child(_btn_revive)
 
@@ -529,20 +578,30 @@ func _refresh_match_ui() -> void:
 	var max_g: int = run.max_gambits()
 	for i in range(max_g):
 		var slot := Button.new()
-		slot.custom_minimum_size = Vector2(104, 42)
+		slot.custom_minimum_size = Vector2(114, 44)
 		if i < run.gambits.size():
 			var gd := GameData.get_gambit(String(run.gambits[i]))
 			var rc := UITheme.rarity_color(String(gd.get("rarity", "common")))
-			slot.text = String(gd.get("name", "?"))
+			slot.text = "      " + String(gd.get("name", "?"))
 			slot.tooltip_text = String(gd.get("desc", ""))
-			UITheme.style_button(slot, rc.darkened(0.45), 11, 8, rc)
+			UITheme.style_button(slot, rc.darkened(0.52), 11, 10, rc)
+			var g_ic := Control.new()
+			g_ic.custom_minimum_size = Vector2(28, 28)
+			g_ic.position = Vector2(6, 8)
+			g_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var ic_type: String = String(gd.get("icon", "diamond"))
+			var ic_col: Color = gd.get("color", rc)
+			g_ic.draw.connect(func():
+				ArtRenderer.draw_gambit_icon(g_ic, ic_type, ic_col, Vector2(14, 14), 11.0)
+			)
+			slot.add_child(g_ic)
 			var g_desc := String(gd.get("desc", ""))
 			var g_name := String(gd.get("name", ""))
 			slot.pressed.connect(func(): _show_toast("%s: %s" % [g_name, g_desc]))
 		else:
 			slot.text = "EMPTY"
 			slot.disabled = true
-			UITheme.style_button(slot, UITheme.COL_PANEL_MID, 11, 8)
+			UITheme.style_button(slot, UITheme.COL_PANEL_MID, 11, 10)
 		_gambit_bar.add_child(slot)
 
 	# Rebuild Reserve bench
@@ -791,11 +850,11 @@ func _refresh_shop_ui() -> void:
 	var tag: String = "BOSS" if run.is_boss_match() else ("Match %d" % run.match_in_stage)
 	_shop_stage_lbl.text = "Next: Stage %d • %s  |  Army: %d  |  Graveyard: %d" % [run.stage, tag, run.reserve.size(), run.graveyard.size()]
 	_shop_gold_lbl.text = "$%d" % run.gold
-	_btn_reroll.text = "REROLL ($%d)" % run.reroll_cost
+	_btn_reroll.text = "      REROLL ($%d)" % run.reroll_cost
 	_btn_reroll.disabled = run.gold < run.reroll_cost
-	_btn_wheel.text = "SPIN PIECE WHEEL ($%d)" % run.wheel_cost()
+	_btn_wheel.text = "      SPIN PIECE WHEEL ($%d)" % run.wheel_cost()
 	_btn_wheel.disabled = run.gold < run.wheel_cost()
-	_btn_revive.text = "REVIVE PIECE ($%d)" % run.revival_cost()
+	_btn_revive.text = "      REVIVE PIECE ($%d)" % run.revival_cost()
 	_btn_revive.disabled = run.graveyard.is_empty() or run.gold < run.revival_cost()
 
 	# Gambits shelf
@@ -804,23 +863,44 @@ func _refresh_shop_ui() -> void:
 	for i in range(run.shop_gambits.size()):
 		var gid: String = String(run.shop_gambits[i])
 		var g := GameData.get_gambit(gid)
-		var rc := UITheme.rarity_color(String(g.get("rarity", "common")))
+		var rarity_s: String = String(g.get("rarity", "common"))
+		var rc := UITheme.rarity_color(rarity_s)
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(360, 148)
-		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 12, 2, 12))
+		card.custom_minimum_size = Vector2(372, 158)
+		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, rc, 14, 2, 12))
+		if rarity_s == "rare" or rarity_s == "legendary":
+			card.material = Shaders.make_sheen_material(rc.lightened(0.35), 0.14)
 		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 6)
+		vb.add_theme_constant_override("separation", 8)
 		card.add_child(vb)
-		vb.add_child(UITheme.make_label("%s  [%s]" % [String(g["name"]), String(g["rarity"]).to_upper()], 17, rc, HORIZONTAL_ALIGNMENT_LEFT, 1))
+
+		var top_row := HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 12)
+		vb.add_child(top_row)
+		var ic_box := Control.new()
+		ic_box.custom_minimum_size = Vector2(58, 58)
+		var g_icon: String = String(g.get("icon", "diamond"))
+		var g_col: Color = g.get("color", rc)
+		ic_box.draw.connect(func():
+			ArtRenderer.draw_gambit_icon(ic_box, g_icon, g_col, ic_box.size * 0.5, 24.0)
+		)
+		top_row.add_child(ic_box)
+
+		var text_vb := VBoxContainer.new()
+		text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vb.add_child(UITheme.make_label("%s" % String(g["name"]), 17, rc, HORIZONTAL_ALIGNMENT_LEFT, 1))
+		text_vb.add_child(UITheme.make_label("%s GAMBIT" % rarity_s.to_upper(), 11, UITheme.COL_MUTED, HORIZONTAL_ALIGNMENT_LEFT, 0))
 		var dl := UITheme.make_label(String(g["desc"]), 13, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vb.add_child(dl)
+		text_vb.add_child(dl)
+		top_row.add_child(text_vb)
+
 		var buy := Button.new()
 		var cost: int = int(g["cost"])
 		buy.text = "BUY $%d" % cost
 		buy.disabled = (run.gold < cost) or (run.gambits.size() >= run.max_gambits())
-		UITheme.style_button(buy, UITheme.COL_EMERALD if not buy.disabled else UITheme.COL_PANEL_LIGHT, 15, 8)
+		UITheme.style_button(buy, UITheme.COL_EMERALD if not buy.disabled else UITheme.COL_PANEL_LIGHT, 15, 10)
 		var idx := i
 		buy.pressed.connect(func(): _buy_gambit(idx))
 		vb.add_child(buy)
@@ -834,21 +914,39 @@ func _refresh_shop_ui() -> void:
 		var info: Dictionary = GameData.TILE_MODS[tid]
 		var tc: Color = info["color"]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(280, 150)
-		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, tc, 12, 2, 12))
+		card.custom_minimum_size = Vector2(300, 158)
+		card.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.COL_PANEL_MID, tc, 14, 2, 12))
 		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 6)
+		vb.add_theme_constant_override("separation", 8)
 		card.add_child(vb)
-		vb.add_child(UITheme.make_label(String(info["name"]), 17, tc, HORIZONTAL_ALIGNMENT_LEFT, 1))
+
+		var top_row := HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 12)
+		vb.add_child(top_row)
+		var t_prev := Control.new()
+		t_prev.custom_minimum_size = Vector2(58, 58)
+		var t_id_cap := tid
+		t_prev.draw.connect(func():
+			var tr := Rect2(Vector2.ZERO, t_prev.size)
+			t_prev.draw_rect(tr, UITheme.TILE_DARK)
+			ArtRenderer.draw_tile_mod(t_prev, t_id_cap, tr, 0.4, false)
+		)
+		top_row.add_child(t_prev)
+
+		var text_vb := VBoxContainer.new()
+		text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vb.add_child(UITheme.make_label(String(info["name"]), 17, tc, HORIZONTAL_ALIGNMENT_LEFT, 1))
 		var dl := UITheme.make_label(String(info["desc"]), 13, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT, 0)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		vb.add_child(dl)
+		text_vb.add_child(dl)
+		top_row.add_child(text_vb)
+
 		var buy := Button.new()
 		var cost: int = int(info["cost"])
 		buy.text = "PLACE $%d" % cost
 		buy.disabled = (run.gold < cost)
-		UITheme.style_button(buy, tc.darkened(0.32), 15, 8, tc)
+		UITheme.style_button(buy, tc.darkened(0.35), 15, 10, tc)
 		var t_idx := i
 		buy.pressed.connect(func(): _buy_tile(t_idx))
 		vb.add_child(buy)
@@ -863,10 +961,20 @@ func _refresh_shop_ui() -> void:
 		var g := GameData.get_gambit(gid)
 		var sell_val: int = maxi(1, int(g.get("cost", 4)) / 2)
 		var sb := Button.new()
-		sb.text = "%s (Sell $%d)" % [String(g["name"]), sell_val]
-		sb.custom_minimum_size = Vector2(150, 38)
+		sb.text = "      %s ($%d)" % [String(g["name"]), sell_val]
+		sb.custom_minimum_size = Vector2(174, 42)
 		var rc := UITheme.rarity_color(String(g["rarity"]))
-		UITheme.style_button(sb, rc.darkened(0.45), 12, 8, rc)
+		UITheme.style_button(sb, rc.darkened(0.50), 12, 10, rc)
+		var fg_ic := Control.new()
+		fg_ic.custom_minimum_size = Vector2(26, 26)
+		fg_ic.position = Vector2(7, 8)
+		fg_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fg_type: String = String(g.get("icon", "diamond"))
+		var fg_col: Color = g.get("color", rc)
+		fg_ic.draw.connect(func():
+			ArtRenderer.draw_gambit_icon(fg_ic, fg_type, fg_col, Vector2(13, 13), 10.5)
+		)
+		sb.add_child(fg_ic)
 		var g_idx := i
 		sb.pressed.connect(func(): _sell_gambit(g_idx, sell_val))
 		_shop_active_box.add_child(sb)
